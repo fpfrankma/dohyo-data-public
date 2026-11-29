@@ -1,0 +1,8 @@
+cff-version: 1.2.0
+message: "If you use this dataset, please cite it as below, and credit the original sources in docs/ATTRIBUTION.md."
+type: dataset
+title: "Dohyo Data: open sumo results"
+authors:
+  - name: "Dohyo Data"
+url: "https://dohyodata.com"
+license: CC-BY-4.0

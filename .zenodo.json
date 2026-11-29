@@ -1,0 +1,18 @@
+{
+ "title": "Dohyo Data: open sumo results",
+ "upload_type": "dataset",
+ "description": "An independent, source-cited record of sumo competition results: United States tournaments, international championships and the Sumo Championship League. Every row cites its source; completeness, verification status and withheld categories are explicit.",
+ "creators": [
+  {
+   "name": "Dohyo Data"
+  }
+ ],
+ "keywords": [
+  "sumo",
+  "sports results",
+  "sports history",
+  "open data"
+ ],
+ "access_right": "open",
+ "license": "cc-by-4.0"
+}

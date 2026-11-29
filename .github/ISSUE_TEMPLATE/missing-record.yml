@@ -1,0 +1,29 @@
+name: Missing record
+description: A tournament, bout or placing that the record does not have.
+title: "Missing: "
+labels: ["missing-record", "unverified"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Historical results are the hardest to find. A link to an old results page, a scanned results sheet, a
+        newsletter or a recording is the most useful thing you can send. Results from youth divisions are not
+        published.
+  - type: input
+    id: event
+    attributes:
+      label: Event
+      description: Name, date and place.
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: Where the results are
+      description: Links, or describe the document or recording and where it can be found.
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything else

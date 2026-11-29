@@ -1,0 +1,36 @@
+name: Correction
+description: A result in the record is wrong.
+title: "Correction: "
+labels: ["correction", "unverified"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you. Every correction is checked against a source before anything changes, and accepted corrections are
+        listed in the next release's changelog. Please do not include personal details (addresses, phone numbers,
+        birth dates) here: this issue is public.
+  - type: input
+    id: ids
+    attributes:
+      label: Which record?
+      description: The bout, placing, tournament or athlete id (B..., P..., T..., A...), or describe it.
+    validations:
+      required: true
+  - type: textarea
+    id: wrong
+    attributes:
+      label: What is wrong, and what is right?
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: Source
+      description: A link to (or a description of) the document, results page or recording that shows the right result.
+    validations:
+      required: true
+  - type: dropdown
+    id: relation
+    attributes:
+      label: You are
+      options: ["a competitor in this result", "an organiser or official", "a researcher or fan", "other"]

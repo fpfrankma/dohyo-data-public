@@ -1,0 +1,190 @@
+{
+ "name": "dohyo-open-data",
+ "version": "0.1.0",
+ "date": "2026-11-29",
+ "policy_version": "2026-11-29.5",
+ "policy_sha256": "168e9137e4b464783bc38cbd74f5fe10fdcfb8f75fd3f930bdd7859635f4b783",
+ "parquet": false,
+ "files": [
+  {
+   "path": "CHANGELOG.md",
+   "bytes": 51,
+   "sha256": "267bb4405eb1ec30a87af4143ffab08f65fb403d6ab49263e39a925f19dd8982",
+   "rows": null
+  },
+  {
+   "path": "CITATION.cff",
+   "bytes": 258,
+   "sha256": "3beca64a32022be8c97b3273689892acad1a1fafe23cfc320eac8b1c048aeddb",
+   "rows": null
+  },
+  {
+   "path": "COVERAGE.md",
+   "bytes": 7141,
+   "sha256": "87442043f95a234f5966f06f4cdb340d2de14a32e11535bc5411c423f55f5fdf",
+   "rows": null
+  },
+  {
+   "path": "DATA_DICTIONARY.md",
+   "bytes": 17567,
+   "sha256": "4595f38808fc515fc069c29b4f7b4c47f6bdc2df9f783f69bfd693747e12cc1a",
+   "rows": null
+  },
+  {
+   "path": "LICENSE.md",
+   "bytes": 951,
+   "sha256": "87b57ca3315b211a2e3a13a0d04bacf84f946b89cc314927ad85ca58d7d12214",
+   "rows": null
+  },
+  {
+   "path": "README.md",
+   "bytes": 6677,
+   "sha256": "0c568ed0900b3dbace2618a3be929e4eb799ea5af2cae61cd82264e896570c2a",
+   "rows": null
+  },
+  {
+   "path": "coverage.json",
+   "bytes": 2627,
+   "sha256": "dcb2d48f06c4da92c061ac823b3ad8d1aae369d07161910a95e6d44dad149a7d",
+   "rows": null
+  },
+  {
+   "path": "csv/athlete_names.csv",
+   "bytes": 20377,
+   "sha256": "33beb62899c421ac5afa7067581bbc149e9044f3824e788c6c5d6ce33e0eda66",
+   "rows": 838
+  },
+  {
+   "path": "csv/athletes.csv",
+   "bytes": 134738,
+   "sha256": "7c493d982a187e92493cd01f3e324d73592fde5118a0b197b086fd24f113dc3b",
+   "rows": 2625
+  },
+  {
+   "path": "csv/bouts.csv",
+   "bytes": 1552069,
+   "sha256": "aff200bb657ea78d9764e08511b7e42c543469517188997ed0feed6fcd1e0743",
+   "rows": 10479
+  },
+  {
+   "path": "csv/commentary_bouts.csv",
+   "bytes": 1377913,
+   "sha256": "c889ae1291ab12e2ba655aa8f91cc9fafa8c9f2d7c216da02090203eac2cd4fb",
+   "rows": 6871
+  },
+  {
+   "path": "csv/divisions.csv",
+   "bytes": 367009,
+   "sha256": "437004ddf2fcbfd5256ed6396cadf89eced4cdc0f31404e93638c426b10f5fe2",
+   "rows": 2054
+  },
+  {
+   "path": "csv/id_history.csv",
+   "bytes": 40,
+   "sha256": "03a97e7d9745efa186e741a7c2ffa62401aad50519c955a25fbf5ec015b48964",
+   "rows": 0
+  },
+  {
+   "path": "csv/organizations.csv",
+   "bytes": 510,
+   "sha256": "229d23d809680ccedabe156e1c1cd88f63eb7ff884b3c829e53529c644dd3cac",
+   "rows": 7
+  },
+  {
+   "path": "csv/placings.csv",
+   "bytes": 506862,
+   "sha256": "66a3c4089e2aec379f7a94f30760fdd256f4686e6d273ec5a96f9608a235267c",
+   "rows": 5127
+  },
+  {
+   "path": "csv/sources.csv",
+   "bytes": 212276,
+   "sha256": "9b990ef84a641ff7bae1709e752781c67cfa91f1288f52e4d743dbc3940f8383",
+   "rows": 1104
+  },
+  {
+   "path": "csv/tournaments.csv",
+   "bytes": 79701,
+   "sha256": "4c5a29af53848004ed0e910c6403888cae67f88f8282e42954d6df529e46823e",
+   "rows": 331
+  },
+  {
+   "path": "datapackage.json",
+   "bytes": 32557,
+   "sha256": "ca330f36507ed20071322e16dbe1ef90467ca1292c7b34d3a5a1b34ffea1f076",
+   "rows": null
+  },
+  {
+   "path": "dohyo.sqlite",
+   "bytes": 6516736,
+   "sha256": "f93e8f794e8080f602985e4a2c8b68d8616bddb7010d41030d2b7bd396a46fd9",
+   "rows": null
+  },
+  {
+   "path": "jsonl/athlete_names.jsonl",
+   "bytes": 48839,
+   "sha256": "a59790925708d4afcf6d660c18de29291cb299a48cd61a69475d0ec4e690571a",
+   "rows": null
+  },
+  {
+   "path": "jsonl/athletes.jsonl",
+   "bytes": 544284,
+   "sha256": "9ef59a252f7be1d7598dde609578bc52470c2e949ca66c2df9b8ea06c92e5765",
+   "rows": null
+  },
+  {
+   "path": "jsonl/bouts.jsonl",
+   "bytes": 4496017,
+   "sha256": "8b760911a35b4acd77d3c40cddb1170169ffe0e086363b2c7b64886f2d27e3df",
+   "rows": null
+  },
+  {
+   "path": "jsonl/commentary_bouts.jsonl",
+   "bytes": 2778755,
+   "sha256": "d4d7acd3e0b7f1c56f6516fa2ecbf917d5da3dfd667231c8564ce34bc4c915c6",
+   "rows": null
+  },
+  {
+   "path": "jsonl/divisions.jsonl",
+   "bytes": 878594,
+   "sha256": "c826f9299d36f84a02ecd121a721f4a9ebb4e250ae977b8022b47e1e4f125eb1",
+   "rows": null
+  },
+  {
+   "path": "jsonl/id_history.jsonl",
+   "bytes": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rows": null
+  },
+  {
+   "path": "jsonl/organizations.jsonl",
+   "bytes": 844,
+   "sha256": "093c2dfc80ff8e93f16bc39b73115035d740b7d6071c198b18472ae4db891b74",
+   "rows": null
+  },
+  {
+   "path": "jsonl/placings.jsonl",
+   "bytes": 1676542,
+   "sha256": "663812ebd9d89c4fe99deee9fe6cfafef7a4ca089896f87cb741685dc3302ae4",
+   "rows": null
+  },
+  {
+   "path": "jsonl/sources.jsonl",
+   "bytes": 395805,
+   "sha256": "7780926ea2a8d93e381636665b0031e8284751d1e10ed565acf02cdb558d2ff8",
+   "rows": null
+  },
+  {
+   "path": "jsonl/tournaments.jsonl",
+   "bytes": 196177,
+   "sha256": "d03e119e0d1701adde5c80b47672e7b4822674d35d05079e567ffe3bac63a792",
+   "rows": null
+  },
+  {
+   "path": "validate_release.py",
+   "bytes": 21171,
+   "sha256": "b03230326281e5162b2ffb84b02d74729a24603877053a2c23b4bdb1cc03011f",
+   "rows": null
+  }
+ ]
+}

@@ -1,0 +1,145 @@
+{
+ "athletes_by_identity_status": {
+  "event_scoped": 3,
+  "resolved": 2607,
+  "single_name": 15
+ },
+ "athletes_with_identity_flags": 16,
+ "bouts_by_evidence_type": {
+  "blog": 73,
+  "bracket": 7611,
+  "federation_newsletter": 24,
+  "federation_page": 66,
+  "official": 49,
+  "pool_determined": 175,
+  "pool_forced": 793,
+  "press": 481,
+  "results_book": 373,
+  "results_page": 81,
+  "results_pdf": 657,
+  "table_forced": 96
+ },
+ "bouts_by_verification_status": {
+  "inferred": 1064,
+  "partially_verified": 555,
+  "verified": 8860
+ },
+ "conflicts": 29,
+ "corroborations": 5,
+ "counts": {
+  "athlete_names": 838,
+  "athletes": 2625,
+  "bouts": 10479,
+  "commentary_bouts": 6871,
+  "divisions": 2054,
+  "id_history": 0,
+  "organizations": 7,
+  "placings": 5127,
+  "sources": 1104,
+  "tournaments": 331
+ },
+ "cross_source_duplicates_merged": 5,
+ "placings_by_verification_status": {
+  "conflicting": 52,
+  "partially_verified": 915,
+  "verified": 4160
+ },
+ "placings_duplicates_merged": 1253,
+ "source_attribution": {
+  "bouts": 10479,
+  "bouts_with_source": 10479,
+  "placings": 5127,
+  "placings_with_source": 5127,
+  "sources": 1104,
+  "sources_with_archived_copy": 1040,
+  "sources_with_url": 1104
+ },
+ "tournaments_by_circuit": {
+  "international": 108,
+  "us": 223
+ },
+ "tournaments_by_completeness": {
+  "partial": 75,
+  "placings_only": 147,
+  "unverified": 109
+ },
+ "tournaments_by_decade_and_completeness": {
+  "1980s": {
+   "placings_only": 1
+  },
+  "1990s": {
+   "placings_only": 13,
+   "unverified": 4
+  },
+  "2000s": {
+   "partial": 22,
+   "placings_only": 46,
+   "unverified": 29
+  },
+  "2010s": {
+   "partial": 16,
+   "placings_only": 36,
+   "unverified": 27
+  },
+  "2020s": {
+   "partial": 37,
+   "placings_only": 51,
+   "unverified": 48
+  },
+  "undated": {
+   "unverified": 1
+  }
+ },
+ "tournaments_by_level": {
+  "None": 106,
+  "continental": 91,
+  "national": 55,
+  "other": 8,
+  "regional": 58,
+  "world": 13
+ },
+ "unmapped_country_values": 1,
+ "version": "0.1.0",
+ "withheld_by_rule": {
+  "machine_extracted": {
+   "bout": 7743
+  },
+  "minor_athlete": {
+   "bout": 2367,
+   "placing": 560
+  },
+  "minor_eligible_division": {
+   "bout": 99
+  },
+  "no_attributable_source": {
+   "placing": 3
+  },
+  "not_in_cited_source": {
+   "bout": 53
+  },
+  "private_communication": {
+   "bout": 1
+  },
+  "private_source": {
+   "bout": 165
+  },
+  "recording_derived": {
+   "bout": 87
+  },
+  "source_not_cleared": {
+   "bout": 91,
+   "placing": 12
+  },
+  "team_result": {
+   "bout": 102,
+   "placing": 195
+  },
+  "youth_division": {
+   "bout": 1694,
+   "placing": 843
+  },
+  "youth_tournament": {
+   "placing": 11
+  }
+ }
+}

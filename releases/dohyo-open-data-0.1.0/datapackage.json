@@ -1,0 +1,1351 @@
+{
+ "profile": "tabular-data-package",
+ "name": "dohyo-open-data",
+ "title": "Dohyo Data: open sumo results",
+ "version": "0.1.0",
+ "created": "2026-11-29",
+ "homepage": "https://dohyodata.com",
+ "licenses": [
+  {
+   "name": "CC-BY-4.0",
+   "title": "Creative Commons Attribution 4.0 International",
+   "path": "https://creativecommons.org/licenses/by/4.0/"
+  }
+ ],
+ "resources": [
+  {
+   "name": "athletes",
+   "path": "csv/athletes.csv",
+   "profile": "tabular-data-resource",
+   "format": "csv",
+   "mediatype": "text/csv",
+   "encoding": "utf-8",
+   "description": "One row per person with at least one released result.",
+   "schema": {
+    "fields": [
+     {
+      "name": "athlete_id",
+      "description": "Stable public id (A + 6 digits). Never reused.",
+      "type": "string",
+      "constraints": {
+       "required": true,
+       "pattern": "^A\\d{6}$"
+      }
+     },
+     {
+      "name": "name",
+      "description": "Display name, as the best source spells it.",
+      "type": "string",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "identity_status",
+      "description": "resolved: a full name the archive treats as one person. single_name: the sources give one name only. event_scoped: known only within one tournament (a recording that names a first name); the same person may appear under another id.",
+      "type": "string",
+      "constraints": {
+       "required": true,
+       "enum": [
+        "resolved",
+        "single_name",
+        "event_scoped"
+       ]
+      }
+     },
+     {
+      "name": "identity_flags",
+      "description": "Open identity questions (e.g. one name seen with two countries). Several values are joined with '|' in CSV; an array in JSON Lines; JSON text in SQLite.",
+      "type": "string",
+      "dohyo:list": true
+     },
+     {
+      "name": "countries",
+      "description": "Countries entered under, ISO 3166-1 alpha-2 (UK home nations as ISO 3166-2: GB-ENG, GB-SCT, GB-WLS, GB-NIR). Empty when no source says. Several values are joined with '|' in CSV; an array in JSON Lines; JSON text in SQLite.",
+      "type": "string",
+      "dohyo:list": true
+     },
+     {
+      "name": "first_year",
+      "description": "Year of the earliest released result.",
+      "type": "integer"
+     },
+     {
+      "name": "last_year",
+      "description": "Year of the latest released result.",
+      "type": "integer"
+     },
+     {
+      "name": "bout_count",
+      "description": "Released bouts.",
+      "type": "integer",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "placing_count",
+      "description": "Released placings.",
+      "type": "integer",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "scl_roster_slug",
+      "description": "Slug on the Sumo Championship League's roster (and on dohyodata.com/athletes/<slug>.html), for SCL wrestlers.",
+      "type": "string"
+     }
+    ],
+    "primaryKey": "athlete_id",
+    "missingValues": [
+     ""
+    ]
+   }
+  },
+  {
+   "name": "athlete_names",
+   "path": "csv/athlete_names.csv",
+   "profile": "tabular-data-resource",
+   "format": "csv",
+   "mediatype": "text/csv",
+   "encoding": "utf-8",
+   "description": "Other spellings of an athlete's name found in the sources.",
+   "schema": {
+    "fields": [
+     {
+      "name": "athlete_id",
+      "description": "The athlete.",
+      "type": "string",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "name_variant",
+      "description": "A spelling a source used.",
+      "type": "string",
+      "constraints": {
+       "required": true
+      }
+     }
+    ],
+    "primaryKey": [
+     "athlete_id",
+     "name_variant"
+    ],
+    "missingValues": [
+     ""
+    ],
+    "foreignKeys": [
+     {
+      "fields": [
+       "athlete_id"
+      ],
+      "reference": {
+       "resource": "athletes",
+       "fields": [
+        "athlete_id"
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "organizations",
+   "path": "csv/organizations.csv",
+   "profile": "tabular-data-resource",
+   "format": "csv",
+   "mediatype": "text/csv",
+   "encoding": "utf-8",
+   "description": "Governing bodies the tournaments are attributed to.",
+   "schema": {
+    "fields": [
+     {
+      "name": "organization_id",
+      "description": "Stable public id (O + 3 digits).",
+      "type": "string",
+      "constraints": {
+       "required": true,
+       "pattern": "^O\\d{3}$"
+      }
+     },
+     {
+      "name": "name",
+      "description": "Name.",
+      "type": "string",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "kind",
+      "description": "international_federation, continental_federation, national_federation, multi_sport_body, league or promoter.",
+      "type": "string",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "website",
+      "description": "Official website.",
+      "type": "string"
+     }
+    ],
+    "primaryKey": "organization_id",
+    "missingValues": [
+     ""
+    ]
+   }
+  },
+  {
+   "name": "tournaments",
+   "path": "csv/tournaments.csv",
+   "profile": "tabular-data-resource",
+   "format": "csv",
+   "mediatype": "text/csv",
+   "encoding": "utf-8",
+   "description": "One row per real tournament. Several archive records of one event (a federation's medalists list, a bracket, a recording) are joined into one row.",
+   "schema": {
+    "fields": [
+     {
+      "name": "tournament_id",
+      "description": "Stable public id (T + 5 digits).",
+      "type": "string",
+      "constraints": {
+       "required": true,
+       "pattern": "^T\\d{5}$"
+      }
+     },
+     {
+      "name": "name",
+      "description": "Name.",
+      "type": "string",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "start_date",
+      "description": "ISO 8601 date at the precision known: YYYY-MM-DD, YYYY-MM or YYYY.",
+      "type": "string",
+      "constraints": {
+       "pattern": "^\\d{4}(-\\d{2}(-\\d{2})?)?$"
+      }
+     },
+     {
+      "name": "date_precision",
+      "description": "How much of start_date is known.",
+      "type": "string",
+      "constraints": {
+       "required": true,
+       "enum": [
+        "day",
+        "month",
+        "year",
+        "unknown"
+       ]
+      }
+     },
+     {
+      "name": "end_date",
+      "description": "Last day, for multi-day events (YYYY-MM-DD).",
+      "type": "string",
+      "constraints": {
+       "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+      }
+     },
+     {
+      "name": "location",
+      "description": "Venue city/region as the source gives it.",
+      "type": "string"
+     },
+     {
+      "name": "country_code",
+      "description": "Host country, ISO 3166-1 alpha-2, when known.",
+      "type": "string"
+     },
+     {
+      "name": "circuit",
+      "description": "us: the American circuit; international: everything else.",
+      "type": "string",
+      "constraints": {
+       "required": true,
+       "enum": [
+        "us",
+        "international",
+        "unknown"
+       ]
+      }
+     },
+     {
+      "name": "level",
+      "description": "world, continental, national, regional or other, by who sanctioned it (see level_basis).",
+      "type": "string",
+      "constraints": {
+       "enum": [
+        "world",
+        "continental",
+        "national",
+        "regional",
+        "other"
+       ]
+      }
+     },
+     {
+      "name": "governing_body",
+      "description": "Who sanctioned it, in words (Dohyo Data's event-level standard).",
+      "type": "string"
+     },
+     {
+      "name": "organization_id",
+      "description": "The governing body as an organization, when it is one body.",
+      "type": "string"
+     },
+     {
+      "name": "level_basis",
+      "description": "How level and governing_body were assigned. They are inferred from the event's name, not read from a source.",
+      "type": "string"
+     },
+     {
+      "name": "category",
+      "description": "USSF's own category (national championship, sanctioned competition), for US events matched to USSF's calendar.",
+      "type": "string"
+     },
+     {
+      "name": "sanction_numbers",
+      "description": "USSF sanction numbers. Several values are joined with '|' in CSV; an array in JSON Lines; JSON text in SQLite.",
+      "type": "string",
+      "dohyo:list": true
+     },
+     {
+      "name": "possible_duplicate_of",
+      "description": "Other tournament rows that may be the same event (same year, the same distinctive name words), or a separate championship held at the same event and venue. Not merged: a merge needs a person's review. Treat as one event with care. Several values are joined with '|' in CSV; an array in JSON Lines; JSON text in SQLite.",
+      "type": "string",
+      "dohyo:list": true
+     },
+     {
+      "name": "completeness",
+      "description": "What the release holds of the tournament. complete: every bout, shown by a closed bracket or a known total. partial: shown to be missing bouts or placings. placings_only: results without bouts. unverified: bouts are held but completeness cannot be established. Never 'complete' unless shown.",
+      "type": "string",
+      "constraints": {
+       "required": true,
+       "enum": [
+        "complete",
+        "partial",
+        "placings_only",
+        "unverified"
+       ]
+      }
+     },
+     {
+      "name": "completeness_basis",
+      "description": "Why.",
+      "type": "string",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "bout_count",
+      "description": "Released bouts.",
+      "type": "integer",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "placing_count",
+      "description": "Released placings.",
+      "type": "integer",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "division_count",
+      "description": "Released divisions.",
+      "type": "integer",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "records_withheld",
+      "description": "Bouts and placings the archive holds for this tournament that the release withholds (youth, minors, restricted sources, unreviewed machine extraction ...).",
+      "type": "integer",
+      "constraints": {
+       "required": true
+      }
+     }
+    ],
+    "primaryKey": "tournament_id",
+    "missingValues": [
+     ""
+    ],
+    "foreignKeys": [
+     {
+      "fields": [
+       "organization_id"
+      ],
+      "reference": {
+       "resource": "organizations",
+       "fields": [
+        "organization_id"
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "divisions",
+   "path": "csv/divisions.csv",
+   "profile": "tabular-data-resource",
+   "format": "csv",
+   "mediatype": "text/csv",
+   "encoding": "utf-8",
+   "description": "A tournament's divisions (weight class, sex, age group).",
+   "schema": {
+    "fields": [
+     {
+      "name": "division_id",
+      "description": "Stable public id (D + 6 digits).",
+      "type": "string",
+      "constraints": {
+       "required": true,
+       "pattern": "^D\\d{6}$"
+      }
+     },
+     {
+      "name": "tournament_id",
+      "description": "The tournament.",
+      "type": "string",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "label",
+      "description": "Readable label (from the parsed parts, or the source's own when unparsed).",
+      "type": "string",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "sex",
+      "description": "men, women, mixed or unknown.",
+      "type": "string",
+      "constraints": {
+       "required": true,
+       "enum": [
+        "men",
+        "women",
+        "mixed",
+        "unknown"
+       ]
+      }
+     },
+     {
+      "name": "sex_basis",
+      "description": "label: the division's name says it. inferred_from_athletes: the name does not, and every athlete in it wrestles only in that sex's divisions elsewhere. unknown: neither.",
+      "type": "string",
+      "constraints": {
+       "required": true,
+       "enum": [
+        "label",
+        "inferred_from_athletes",
+        "unknown"
+       ]
+      }
+     },
+     {
+      "name": "age_group",
+      "description": "senior, masters, grandmasters, novice or special (exhibitions, superfights). Youth divisions are not released.",
+      "type": "string",
+      "constraints": {
+       "required": true,
+       "enum": [
+        "senior",
+        "masters",
+        "grandmasters",
+        "novice",
+        "special"
+       ]
+      }
+     },
+     {
+      "name": "weight_class",
+      "description": "The class the label names, mapped to the common US/IFS classes.",
+      "type": "string",
+      "constraints": {
+       "required": true,
+       "enum": [
+        "lightweight",
+        "middleweight",
+        "light_heavyweight",
+        "heavyweight",
+        "featherweight",
+        "openweight",
+        "unknown"
+       ]
+      }
+     },
+     {
+      "name": "weight_limit_kg",
+      "description": "The kg figure the label names, if any.",
+      "type": "integer"
+     },
+     {
+      "name": "weight_limit_kind",
+      "description": "under or over: which side of weight_limit_kg.",
+      "type": "string",
+      "constraints": {
+       "enum": [
+        "under",
+        "over"
+       ]
+      }
+     },
+     {
+      "name": "source_labels",
+      "description": "The division names as the sources wrote them (empty when a source names none). Several values are joined with '|' in CSV; an array in JSON Lines; JSON text in SQLite.",
+      "type": "string",
+      "dohyo:list": true
+     },
+     {
+      "name": "bracket_closes",
+      "description": "The released bouts close the bracket: a final between the recorded gold and silver medallists, every other entrant beaten at least once, every placed wrestler present. Evidence of completeness, not proof (pools or a round robin may hold bouts not in the record).",
+      "type": "boolean",
+      "trueValues": [
+       "true"
+      ],
+      "falseValues": [
+       "false"
+      ],
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "completeness",
+      "description": "As for tournaments, for this division alone.",
+      "type": "string",
+      "constraints": {
+       "required": true,
+       "enum": [
+        "complete",
+        "partial",
+        "placings_only",
+        "unverified"
+       ]
+      }
+     },
+     {
+      "name": "completeness_basis",
+      "description": "Why.",
+      "type": "string",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "bout_count",
+      "description": "Released bouts.",
+      "type": "integer",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "placing_count",
+      "description": "Released placings.",
+      "type": "integer",
+      "constraints": {
+       "required": true
+      }
+     }
+    ],
+    "primaryKey": "division_id",
+    "missingValues": [
+     ""
+    ],
+    "foreignKeys": [
+     {
+      "fields": [
+       "tournament_id"
+      ],
+      "reference": {
+       "resource": "tournaments",
+       "fields": [
+        "tournament_id"
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "sources",
+   "path": "csv/sources.csv",
+   "profile": "tabular-data-resource",
+   "format": "csv",
+   "mediatype": "text/csv",
+   "encoding": "utf-8",
+   "description": "Every document a released record cites.",
+   "schema": {
+    "fields": [
+     {
+      "name": "source_id",
+      "description": "Stable public id (S + 5 digits).",
+      "type": "string",
+      "constraints": {
+       "required": true,
+       "pattern": "^S\\d{5}$"
+      }
+     },
+     {
+      "name": "document_type",
+      "description": "results_platform, pdf_document, web_page, video, federation_record or archived_document.",
+      "type": "string",
+      "constraints": {
+       "required": true,
+       "enum": [
+        "results_platform",
+        "pdf_document",
+        "web_page",
+        "video",
+        "federation_record",
+        "archived_document"
+       ]
+      }
+     },
+     {
+      "name": "publisher",
+      "description": "Who published it.",
+      "type": "string"
+     },
+     {
+      "name": "url",
+      "description": "Where to read it. Often a Wayback Machine capture.",
+      "type": "string"
+     },
+     {
+      "name": "original_url",
+      "description": "The original address behind a Wayback capture.",
+      "type": "string"
+     },
+     {
+      "name": "wayback_capture",
+      "description": "The capture's timestamp (YYYYMMDDhhmmss).",
+      "type": "string"
+     },
+     {
+      "name": "archived_copy",
+      "description": "Dohyo Data holds a copy of this document.",
+      "type": "boolean",
+      "trueValues": [
+       "true"
+      ],
+      "falseValues": [
+       "false"
+      ],
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "archived_sha256",
+      "description": "SHA-256 of that copy, to check a copy you find is the same.",
+      "type": "string",
+      "constraints": {
+       "pattern": "^[0-9a-f]{64}$"
+      }
+     },
+     {
+      "name": "retrieved_at",
+      "description": "When the copy was taken (ISO 8601).",
+      "type": "string"
+     },
+     {
+      "name": "record_count",
+      "description": "Released bouts and placings citing it, as their source or as corroboration.",
+      "type": "integer",
+      "constraints": {
+       "required": true
+      }
+     }
+    ],
+    "primaryKey": "source_id",
+    "missingValues": [
+     ""
+    ]
+   }
+  },
+  {
+   "name": "bouts",
+   "path": "csv/bouts.csv",
+   "profile": "tabular-data-resource",
+   "format": "csv",
+   "mediatype": "text/csv",
+   "encoding": "utf-8",
+   "description": "One row per bout.",
+   "schema": {
+    "fields": [
+     {
+      "name": "bout_id",
+      "description": "Stable public id (B + 7 digits).",
+      "type": "string",
+      "constraints": {
+       "required": true,
+       "pattern": "^B\\d{7}$"
+      }
+     },
+     {
+      "name": "tournament_id",
+      "description": "The tournament.",
+      "type": "string",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "division_id",
+      "description": "The division.",
+      "type": "string",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "round",
+      "description": "Round or match number as the source gives it (formats vary by source).",
+      "type": "string"
+     },
+     {
+      "name": "athlete_1_id",
+      "description": "The first-named wrestler (the source's order; not east/west).",
+      "type": "string",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "athlete_2_id",
+      "description": "The second-named wrestler.",
+      "type": "string",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "winner_id",
+      "description": "The winner; empty for draws and bouts with no result.",
+      "type": "string"
+     },
+     {
+      "name": "result",
+      "description": "decided, walkover, draw or no_result.",
+      "type": "string",
+      "constraints": {
+       "required": true,
+       "enum": [
+        "decided",
+        "walkover",
+        "draw",
+        "no_result"
+       ]
+      }
+     },
+     {
+      "name": "method",
+      "description": "Winning technique (kimarite) or the platform's result text, as given.",
+      "type": "string"
+     },
+     {
+      "name": "team_match",
+      "description": "The bout was part of a team match.",
+      "type": "boolean",
+      "trueValues": [
+       "true"
+      ],
+      "falseValues": [
+       "false"
+      ],
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "evidence_type",
+      "description": "The archive's evidence level for the record (see DATA_DICTIONARY).",
+      "type": "string",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "entry_method",
+      "description": "How the record was entered: parsed (read by code from a structured source: a results table, a compiled record), transcribed (read from a document by an AI agent, with the passage quoted and checked against the document) or entered_by_hand.",
+      "type": "string",
+      "constraints": {
+       "required": true,
+       "enum": [
+        "parsed",
+        "transcribed",
+        "entered_by_hand"
+       ]
+      }
+     },
+     {
+      "name": "source_class",
+      "description": "What kind of source it rests on.",
+      "type": "string",
+      "constraints": {
+       "required": true,
+       "enum": [
+        "primary_record",
+        "federation_record",
+        "federation_publication",
+        "derived_from_primary",
+        "recording_checked_by_hand",
+        "secondary_report",
+        "unclassified"
+       ]
+      }
+     },
+     {
+      "name": "verification_status",
+      "description": "verified, partially_verified, inferred, conflicting or unknown (definitions in DATA_DICTIONARY).",
+      "type": "string",
+      "constraints": {
+       "required": true,
+       "enum": [
+        "verified",
+        "partially_verified",
+        "inferred",
+        "conflicting",
+        "unknown"
+       ]
+      }
+     },
+     {
+      "name": "source_id",
+      "description": "The source the record is taken from.",
+      "type": "string",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "source_locator",
+      "description": "Where in the source (match number, page anchor, time offset).",
+      "type": "string"
+     },
+     {
+      "name": "corroborating_source_ids",
+      "description": "Other sources reporting the same bout and winner. Several values are joined with '|' in CSV; an array in JSON Lines; JSON text in SQLite.",
+      "type": "string",
+      "dohyo:list": true
+     }
+    ],
+    "primaryKey": "bout_id",
+    "missingValues": [
+     ""
+    ],
+    "foreignKeys": [
+     {
+      "fields": [
+       "tournament_id"
+      ],
+      "reference": {
+       "resource": "tournaments",
+       "fields": [
+        "tournament_id"
+       ]
+      }
+     },
+     {
+      "fields": [
+       "division_id"
+      ],
+      "reference": {
+       "resource": "divisions",
+       "fields": [
+        "division_id"
+       ]
+      }
+     },
+     {
+      "fields": [
+       "athlete_1_id"
+      ],
+      "reference": {
+       "resource": "athletes",
+       "fields": [
+        "athlete_id"
+       ]
+      }
+     },
+     {
+      "fields": [
+       "athlete_2_id"
+      ],
+      "reference": {
+       "resource": "athletes",
+       "fields": [
+        "athlete_id"
+       ]
+      }
+     },
+     {
+      "fields": [
+       "winner_id"
+      ],
+      "reference": {
+       "resource": "athletes",
+       "fields": [
+        "athlete_id"
+       ]
+      }
+     },
+     {
+      "fields": [
+       "source_id"
+      ],
+      "reference": {
+       "resource": "sources",
+       "fields": [
+        "source_id"
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "placings",
+   "path": "csv/placings.csv",
+   "profile": "tabular-data-resource",
+   "format": "csv",
+   "mediatype": "text/csv",
+   "encoding": "utf-8",
+   "description": "Final places (podiums and other placings).",
+   "schema": {
+    "fields": [
+     {
+      "name": "placing_id",
+      "description": "Stable public id (P + 7 digits).",
+      "type": "string",
+      "constraints": {
+       "required": true,
+       "pattern": "^P\\d{7}$"
+      }
+     },
+     {
+      "name": "tournament_id",
+      "description": "The tournament.",
+      "type": "string",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "division_id",
+      "description": "The division.",
+      "type": "string",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "athlete_id",
+      "description": "The athlete.",
+      "type": "string",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "place",
+      "description": "Place (1 = winner). Shared places repeat (two bronzes are both 3).",
+      "type": "integer",
+      "constraints": {
+       "required": true,
+       "minimum": 1
+      }
+     },
+     {
+      "name": "field_size",
+      "description": "Entrants in the division, where the source gives it.",
+      "type": "integer"
+     },
+     {
+      "name": "evidence_type",
+      "description": "The archive's evidence level.",
+      "type": "string",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "entry_method",
+      "description": "As for bouts.",
+      "type": "string",
+      "constraints": {
+       "required": true,
+       "enum": [
+        "parsed",
+        "transcribed",
+        "entered_by_hand"
+       ]
+      }
+     },
+     {
+      "name": "source_class",
+      "description": "What kind of source it rests on.",
+      "type": "string",
+      "constraints": {
+       "required": true,
+       "enum": [
+        "primary_record",
+        "federation_record",
+        "federation_publication",
+        "derived_from_primary",
+        "recording_checked_by_hand",
+        "secondary_report",
+        "unclassified"
+       ]
+      }
+     },
+     {
+      "name": "verification_status",
+      "description": "As for bouts.",
+      "type": "string",
+      "constraints": {
+       "required": true,
+       "enum": [
+        "verified",
+        "partially_verified",
+        "inferred",
+        "conflicting",
+        "unknown"
+       ]
+      }
+     },
+     {
+      "name": "source_id",
+      "description": "The source.",
+      "type": "string",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "source_locator",
+      "description": "Where in the source.",
+      "type": "string"
+     },
+     {
+      "name": "corroborating_source_ids",
+      "description": "Other sources reporting the same placing. Several values are joined with '|' in CSV; an array in JSON Lines; JSON text in SQLite.",
+      "type": "string",
+      "dohyo:list": true
+     }
+    ],
+    "primaryKey": "placing_id",
+    "missingValues": [
+     ""
+    ],
+    "foreignKeys": [
+     {
+      "fields": [
+       "tournament_id"
+      ],
+      "reference": {
+       "resource": "tournaments",
+       "fields": [
+        "tournament_id"
+       ]
+      }
+     },
+     {
+      "fields": [
+       "division_id"
+      ],
+      "reference": {
+       "resource": "divisions",
+       "fields": [
+        "division_id"
+       ]
+      }
+     },
+     {
+      "fields": [
+       "athlete_id"
+      ],
+      "reference": {
+       "resource": "athletes",
+       "fields": [
+        "athlete_id"
+       ]
+      }
+     },
+     {
+      "fields": [
+       "source_id"
+      ],
+      "reference": {
+       "resource": "sources",
+       "fields": [
+        "source_id"
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "commentary_bouts",
+   "path": "csv/commentary_bouts.csv",
+   "profile": "tabular-data-resource",
+   "format": "csv",
+   "mediatype": "text/csv",
+   "encoding": "utf-8",
+   "description": "UNVERIFIED. Bouts read by AI from event recordings (machine transcripts of the commentary, or for some rows the uploader's video description). Names are as the extraction gave them, often expanded to a wrestler's usual full name, which can be wrong; they carry no athlete id, and these bouts are not counted anywhere else in the release. Each row links to the second of the recording it was read from: check it there before relying on it.",
+   "schema": {
+    "fields": [
+     {
+      "name": "commentary_bout_id",
+      "description": "Stable public id (C + 7 digits).",
+      "type": "string",
+      "constraints": {
+       "required": true,
+       "pattern": "^C\\d{7}$"
+      }
+     },
+     {
+      "name": "tournament_id",
+      "description": "The tournament, when the main tables hold it.",
+      "type": "string"
+     },
+     {
+      "name": "event_name",
+      "description": "The event, as the extraction named it.",
+      "type": "string",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "event_date",
+      "description": "ISO 8601 at the precision known.",
+      "type": "string",
+      "constraints": {
+       "pattern": "^\\d{4}(-\\d{2}(-\\d{2})?)?$"
+      }
+     },
+     {
+      "name": "division",
+      "description": "The division, as read.",
+      "type": "string"
+     },
+     {
+      "name": "round",
+      "description": "Round or match, as read.",
+      "type": "string"
+     },
+     {
+      "name": "name_1",
+      "description": "First wrestler, as the extraction gave the name (may be wrong).",
+      "type": "string",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "name_2",
+      "description": "Second wrestler, as the extraction gave the name.",
+      "type": "string",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "winner",
+      "description": "1 or 2: which side won, as read; empty for a draw or no result.",
+      "type": "string",
+      "constraints": {
+       "enum": [
+        "1",
+        "2"
+       ]
+      }
+     },
+     {
+      "name": "result",
+      "description": "decided, walkover, draw or no_result.",
+      "type": "string",
+      "constraints": {
+       "required": true,
+       "enum": [
+        "decided",
+        "walkover",
+        "draw",
+        "no_result"
+       ]
+      }
+     },
+     {
+      "name": "method",
+      "description": "Winning technique, as read.",
+      "type": "string"
+     },
+     {
+      "name": "reading",
+      "description": "called: the commentator names the winner. inferred: the winner is read from the context (the next round's pairing, the scoreboard call).",
+      "type": "string",
+      "constraints": {
+       "required": true,
+       "enum": [
+        "called",
+        "inferred"
+       ]
+      }
+     },
+     {
+      "name": "video_url",
+      "description": "The recording, at the second the bout was read from.",
+      "type": "string",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "verification_status",
+      "description": "Always 'unverified'.",
+      "type": "string",
+      "constraints": {
+       "required": true,
+       "enum": [
+        "unverified"
+       ]
+      }
+     }
+    ],
+    "primaryKey": "commentary_bout_id",
+    "missingValues": [
+     ""
+    ],
+    "foreignKeys": [
+     {
+      "fields": [
+       "tournament_id"
+      ],
+      "reference": {
+       "resource": "tournaments",
+       "fields": [
+        "tournament_id"
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "id_history",
+   "path": "csv/id_history.csv",
+   "profile": "tabular-data-resource",
+   "format": "csv",
+   "mediatype": "text/csv",
+   "encoding": "utf-8",
+   "description": "Ids that were in a published release and are no longer active: withdrawn (the record left the release) or merged into another id. Ids are never reused.",
+   "schema": {
+    "fields": [
+     {
+      "name": "id",
+      "description": "The retired id.",
+      "type": "string",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "table",
+      "description": "Which table it belonged to.",
+      "type": "string",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "status",
+      "description": "withdrawn or merged.",
+      "type": "string",
+      "constraints": {
+       "required": true,
+       "enum": [
+        "withdrawn",
+        "merged"
+       ]
+      }
+     },
+     {
+      "name": "replaced_by",
+      "description": "For merged ids, the id that replaces it.",
+      "type": "string"
+     },
+     {
+      "name": "since",
+      "description": "The first published release that carried it.",
+      "type": "string",
+      "constraints": {
+       "required": true
+      }
+     },
+     {
+      "name": "until",
+      "description": "Release that retired it.",
+      "type": "string"
+     }
+    ],
+    "primaryKey": "id",
+    "missingValues": [
+     ""
+    ]
+   }
+  }
+ ],
+ "dohyo:cleared_hosts": [
+  "americansumo.org",
+  "armyinform.com.ua",
+  "crystalsport.ge",
+  "dallassumoclub.org",
+  "darkcirclesumo.com",
+  "eestisumo.ee",
+  "europeansumofederation.com",
+  "grandsumobreakdown.wordpress.com",
+  "ifs-sumo.org",
+  "jhnewsandguide.com",
+  "metrosportsmag.com",
+  "northamericansumo.com",
+  "ostro.org",
+  "rossumo.ru",
+  "smoothcomp.com",
+  "sportresult.com",
+  "sumo.hu",
+  "sumochampionshipleague.com",
+  "sumocup.com",
+  "sumodan.com",
+  "sumoshimpo.com",
+  "usasumo.com",
+  "ussumo.org"
+ ],
+ "dohyo:cleared_paths": {
+  "sumochampionshipleague.com": [
+   "/event/"
+  ]
+ }
+}

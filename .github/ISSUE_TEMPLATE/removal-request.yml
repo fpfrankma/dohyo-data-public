@@ -1,0 +1,19 @@
+name: Removal request
+description: Ask for your own results to be removed from the record.
+title: "Removal request"
+labels: ["removal-request"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Please do not use this form if you would rather not be seen asking.** Anything written here is public.
+        Use the private contact in docs/PRIVACY.md instead; you do not have to give a reason.
+
+        If you are happy to ask in public, give only the athlete id (for example A000123), never your name or any
+        other personal detail.
+  - type: input
+    id: athlete
+    attributes:
+      label: Athlete id
+    validations:
+      required: true

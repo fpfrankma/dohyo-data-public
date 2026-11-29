@@ -46,19 +46,19 @@ Cross-source duplicates merged: 5 bouts, 1253 placings. Bouts upgraded by an ind
 
 ## Not in this release
 
-The archive holds more than this release. These records are withheld under the release policy (release policy 2026-11-29.5); they are counted here so the gaps are visible. Nothing is withheld silently.
+The archive holds more than this release. These records are withheld under the release policy (release policy 2026-11-29.6); they are counted here so the gaps are visible. Nothing is withheld silently.
 
 | Rule | Bouts | Placings | Why |
 |---|---|---|---|
-| `machine_extracted` | 7743 | 0 | Bouts read by AI from machine transcripts of event commentary: not in the main tables; released separately as unverified commentary_bouts (names as read, not linked to athletes). |
-| `minor_athlete` | 2367 | 560 | Results in adult divisions of anyone who may have been 13 or younger on the day (by stated ages, birth years and youth-class appearances). |
+| `machine_extracted` | 7743 | 0 | Bouts read by AI from event recordings: not in the main tables; released separately as unverified commentary_bouts (names as the extraction gave them, no athlete ids). |
+| `minor_athlete` | 2367 | 560 | Results in adult divisions of anyone who may have been under 18 on the day (by stated ages and birth dates, birth years, the youngest age of any youth class they entered, the minors list and look-alike names). |
 | `minor_eligible_division` | 99 | 0 | Adult classes open to 16- and 17-year-olds by their own rules. |
 | `no_attributable_source` | 0 | 3 | Records that cannot be traced to a publicly reachable source. |
 | `not_in_cited_source` | 53 | 0 | Bouts the cited page does not itself list (for example pool bouts of a league night whose results page gives only each wrestler's pool record). |
 | `private_communication` | 1 | 0 | Results whose only source is a private communication. |
 | `private_source` | 165 | 0 | Records held privately and never published. |
 | `recording_derived` | 87 | 0 | Bouts read from event recordings, held until each is checked by hand against its timestamp. |
-| `source_not_cleared` | 91 | 12 | Results whose source has not been cleared for redistribution (social media, video platforms, file-sharing copies, unidentified publishers, private promotions). |
+| `source_not_cleared` | 91 | 12 | Results whose source has not been cleared for redistribution (social media, file-sharing copies, unidentified publishers, private promotions); video recordings are cited only by the separate commentary_bouts. |
 | `team_result` | 102 | 195 | Team-versus-team rows (individual bouts inside a team match are released). |
 | `youth_division` | 1694 | 843 | Results from youth divisions (junior, youth, cadet, kids, U18 and younger). |
 | `youth_tournament` | 0 | 11 | Every result of a tournament whose name reads as a youth event (junior, youth, cadet, U18 and younger). |

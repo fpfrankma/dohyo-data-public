@@ -2,8 +2,8 @@
  "name": "dohyo-open-data",
  "version": "0.1.0",
  "date": "2026-11-29",
- "policy_version": "2026-11-29.5",
- "policy_sha256": "168e9137e4b464783bc38cbd74f5fe10fdcfb8f75fd3f930bdd7859635f4b783",
+ "policy_version": "2026-11-29.6",
+ "policy_sha256": "92f9f8750413dd175621a8abf804e42bb98e4c213b81d19d121801cc62bd46d3",
  "parquet": false,
  "files": [
   {
@@ -20,8 +20,8 @@
   },
   {
    "path": "COVERAGE.md",
-   "bytes": 7141,
-   "sha256": "87442043f95a234f5966f06f4cdb340d2de14a32e11535bc5411c423f55f5fdf",
+   "bytes": 7250,
+   "sha256": "facd2a024c7aabffc2c63830577f65185b6ca42a2ca9d6d7dfacfea9096d17ae",
    "rows": null
   },
   {

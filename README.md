@@ -26,6 +26,9 @@ Each release is a self-contained folder (and a Zenodo deposit with a DOI, once i
 
 Releases are in `releases/`. Check any copy with `python tools/validate_release.py <release folder>`
 (Python 3, no dependencies): it verifies the checksums, the schema, every key, the counts and the release rules.
+Add `--sums <SHA256SUMS>` with the checksum list from the GitHub release or the Zenodo deposit to confirm the copy is
+the published one. `tools/` holds the current validator; each release folder keeps the copy it shipped with.
+Its tests: `python -m unittest discover -s tests`.
 
 ## What it is and is not
 

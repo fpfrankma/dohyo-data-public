@@ -60,8 +60,4 @@ To have your own results removed, use the **Removal request** form (see `docs/PR
 
 See `CITATION.cff`. Please also credit the original sources listed in `docs/ATTRIBUTION.md`.
 
-## Licences
-
-Pending the first release: code under `LICENSE-CODE`, data under `LICENSE-DATA`.
-
 Dohyo Data is independent and unofficial. It is not affiliated with any federation, league or platform.

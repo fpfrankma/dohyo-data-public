@@ -61,7 +61,7 @@ two countries, an uncertain spelling, a record that may join two people): they a
 known only by a first name within one event are `event_scoped`. When a merge is corrected, the retired id is listed in
 `id_history` with its replacement. Where a results platform files the bouts of two entrants under one competitor id
 (relatives of one surname, say), a bout is credited to a person only when a protocol, the bracket or a report shows
-who fought it; the rest are withheld and the people concerned are flagged.
+who wrestled it; the rest are withheld and the people concerned are flagged.
 
 ## Completeness
 

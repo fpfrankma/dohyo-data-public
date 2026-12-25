@@ -1,0 +1,143 @@
+# Changelog
+
+## 0.1.1 (2026-12-24)
+
+Changes since 0.1.0:
+
+- athletes: 2625 -> 2618 rows
+- athlete_names: 838 -> 841 rows
+- tournaments: 331 -> 337 rows
+- divisions: 2054 -> 1970 rows
+- sources: 1104 -> 1103 rows
+- bouts: 10479 -> 10395 rows
+- placings: 5127 -> 5053 rows
+- commentary_bouts: 6871 -> 6874 rows
+- id_history: 0 -> 556 rows
+
+Id changes:
+
+- athletes: 5 merge
+- athletes: 4 rekey
+- athletes: 2 withdraw
+- bouts: 242 withdraw
+- divisions: 103 merge
+- divisions: 1 reactivate
+- divisions: 68 rekey
+- divisions: 2 split
+- divisions: 16 withdraw
+- placings: 183 withdraw
+- sources: 2 withdraw
+- tournaments: 3 withdraw
+
+Merges and splits (reviewed before release):
+
+- athletes merge: {"id": "A000129", "into": "A000128", "from_key": "p:boldsukh-ayadkhuu", "to_key": "p:boldsukh-adyakhuu"}
+- athletes merge: {"id": "A000154", "into": "A000331", "from_key": "p:buddy-buddemeyer", "to_key": "p:franklin-buddemeyer"}
+- athletes merge: {"id": "A000207", "into": "A000236", "from_key": "p:d-knight", "to_key": "p:david-knight"}
+- athletes merge: {"id": "A000718", "into": "A000673", "from_key": "p:mashid-tarazizadeh", "to_key": "p:mahshid-tarazizadeh"}
+- athletes merge: {"id": "A000992", "into": "A000993", "from_key": "p:syiwia-krzemien", "to_key": "p:sylwia-krzemien"}
+- divisions merge: {"id": "D001240", "into": "D000017", "from_key": "archive:hist:california-sumo-championships-2002|M||MW|", "to_key": "archive:hist:california-sumo-championships-2002|M||?|middleweight/heavyweight division"}
+- divisions merge: {"id": "D001246", "into": "D000065", "from_key": "archive:hist:georgia-sumo-open-2005|M||open|", "to_key": "archive:hist:georgia-sumo-open-2005|X||open|"}
+- divisions merge: {"id": "D001253", "into": "D000088", "from_key": "archive:hist:georgia-sumo-open-2018|M||LH|", "to_key": "archive:hist:georgia-sumo-open-2018|M||MW|"}
+- divisions merge: {"id": "D001263", "into": "D000158", "from_key": "archive:hist:scsk-spring-sumo-2000|M||LW|", "to_key": "archive:hist:scsk-spring-sumo-2000|M||?|light/middleweight playoff"}
+- divisions merge: {"id": "D001382", "into": "D001361", "from_key": "archive:smoothcomp:20806|W||?|senior kvinner +80 kg (day 1)", "to_key": "archive:smoothcomp:20806|W||HW|"}
+- divisions merge: {"id": "D000674", "into": "D000672", "from_key": "us:2009-06-13_us-nationals|M||LH|", "to_key": "us:2009-06-13_us-nationals|M||MW|"}
+- divisions merge: {"id": "D001010", "into": "D001005", "from_key": "us:2023-06-10_riverfront-open|M||LW|", "to_key": "us:2023-06-10_riverfront-open|X||LW|"}
+- divisions merge: {"id": "D002176", "into": "D001227", "from_key": "us:2026-05-16_empire-cup|?||open|", "to_key": "us:2026-05-16_empire-cup|X||open|"}
+- divisions split: {"id": "D001896", "kept_by": "archive:sumocup:european-sumo-cup-2025-oslo-6naf|M||open|senior male individual open (draw a)", "also": ["archive:sumocup:european-sumo-cup-2025-oslo-6naf|M||open|senior male individual open (draw b)"]}
+- divisions split: {"id": "D001901", "kept_by": "archive:sumocup:european-sumo-cup-2025-oslo-6naf|W||open|senior female individual open (draw a)", "also": ["archive:sumocup:european-sumo-cup-2025-oslo-6naf|W||open|senior female individual open (draw b)"]}
+- divisions merge: {"id": "D000003", "into": "D001236", "from_key": "archive:hist:california-sumo-championships-2000|?|masters|open|", "to_key": "archive:hist:california-sumo-championships-2000|M|masters|open|"}
+- divisions merge: {"id": "D000011", "into": "D001237", "from_key": "archive:hist:california-sumo-championships-2001|?||LW|", "to_key": "archive:hist:california-sumo-championships-2001|M||LW|"}
+- divisions merge: {"id": "D000012", "into": "D001238", "from_key": "archive:hist:california-sumo-championships-2001|?||open|", "to_key": "archive:hist:california-sumo-championships-2001|M||open|"}
+- divisions merge: {"id": "D000016", "into": "D001239", "from_key": "archive:hist:california-sumo-championships-2002|?|masters|?|masters division", "to_key": "archive:hist:california-sumo-championships-2002|M|masters|?|masters division"}
+- divisions merge: {"id": "D000018", "into": "D001241", "from_key": "archive:hist:california-sumo-championships-2002|?||open|", "to_key": "archive:hist:california-sumo-championships-2002|M||open|"}
+- divisions merge: {"id": "D000025", "into": "D001242", "from_key": "archive:hist:california-sumo-championships-2004|?||HW|", "to_key": "archive:hist:california-sumo-championships-2004|M||HW|"}
+- divisions merge: {"id": "D000077", "into": "D001247", "from_key": "archive:hist:georgia-sumo-open-2009|?||MW|", "to_key": "archive:hist:georgia-sumo-open-2009|M||MW|"}
+- divisions merge: {"id": "D000083", "into": "D001248", "from_key": "archive:hist:georgia-sumo-open-2016|?||open|", "to_key": "archive:hist:georgia-sumo-open-2016|M||open|"}
+- divisions merge: {"id": "D000084", "into": "D001249", "from_key": "archive:hist:georgia-sumo-open-2017|?||HW|", "to_key": "archive:hist:georgia-sumo-open-2017|M||HW|"}
+- divisions merge: {"id": "D000085", "into": "D001250", "from_key": "archive:hist:georgia-sumo-open-2017|?||MW|", "to_key": "archive:hist:georgia-sumo-open-2017|M||MW|"}
+- divisions merge: {"id": "D000086", "into": "D001251", "from_key": "archive:hist:georgia-sumo-open-2017|?||open|", "to_key": "archive:hist:georgia-sumo-open-2017|M||open|"}
+- divisions merge: {"id": "D000087", "into": "D001252", "from_key": "archive:hist:georgia-sumo-open-2018|?||HW|", "to_key": "archive:hist:georgia-sumo-open-2018|M||HW|"}
+- divisions merge: {"id": "D000089", "into": "D001254", "from_key": "archive:hist:georgia-sumo-open-2018|?||LW|", "to_key": "archive:hist:georgia-sumo-open-2018|M||LW|"}
+- divisions merge: {"id": "D000096", "into": "D001255", "from_key": "archive:hist:goltz-sumo-tournament-2002|?||LH|", "to_key": "archive:hist:goltz-sumo-tournament-2002|M||LH|"}
+- divisions merge: {"id": "D000136", "into": "D001257", "from_key": "archive:hist:holiday-open-2000|?||LW|", "to_key": "archive:hist:holiday-open-2000|M||LW|"}
+- divisions merge: {"id": "D000147", "into": "D001258", "from_key": "archive:hist:lone-star-sumo-tournament-2009-01|?||open|", "to_key": "archive:hist:lone-star-sumo-tournament-2009-01|M||open|"}
+- divisions merge: {"id": "D000153", "into": "D001260", "from_key": "archive:hist:night-of-the-giants-2000|?|special|HW|", "to_key": "archive:hist:night-of-the-giants-2000|M|special|HW|"}
+- divisions merge: {"id": "D000154", "into": "D001261", "from_key": "archive:hist:quarterly-csa-tournament-2002-march|?||MW|", "to_key": "archive:hist:quarterly-csa-tournament-2002-march|M||MW|"}
+- divisions merge: {"id": "D000155", "into": "D001262", "from_key": "archive:hist:quarterly-csa-tournament-2002-march|?||open|", "to_key": "archive:hist:quarterly-csa-tournament-2002-march|M||open|"}
+- divisions merge: {"id": "D000159", "into": "D001264", "from_key": "archive:hist:scsk-spring-sumo-2000|?||open|", "to_key": "archive:hist:scsk-spring-sumo-2000|M||open|"}
+- divisions merge: {"id": "D000165", "into": "D001265", "from_key": "archive:hist:shunbun-2004|?||MW|", "to_key": "archive:hist:shunbun-2004|M||MW|"}
+- divisions merge: {"id": "D000173", "into": "D001266", "from_key": "archive:hist:shunbun-2006|?|novice|HW|", "to_key": "archive:hist:shunbun-2006|M|novice|HW|"}
+- divisions merge: {"id": "D000196", "into": "D001267", "from_key": "archive:hist:shuubun-2004|?||open|", "to_key": "archive:hist:shuubun-2004|M||open|"}
+- divisions merge: {"id": "D000214", "into": "D001268", "from_key": "archive:hist:snake-river-sumo-classic-2003|?|novice|open|", "to_key": "archive:hist:snake-river-sumo-classic-2003|M|novice|open|"}
+- divisions merge: {"id": "D000219", "into": "D001269", "from_key": "archive:hist:snake-river-sumo-classic-2004|?|masters|?|masters (40+)", "to_key": "archive:hist:snake-river-sumo-classic-2004|M|masters|?|masters (40+)"}
+- divisions merge: {"id": "D000248", "into": "D001274", "from_key": "archive:hist:texas-classic-2017|?||open|", "to_key": "archive:hist:texas-classic-2017|M||open|"}
+- divisions merge: {"id": "D000251", "into": "D000254", "from_key": "archive:hist:texas-classic-2018|?||open|", "to_key": "archive:hist:texas-classic-2018|M||open|"}
+- divisions merge: {"id": "D000441", "into": "D000442", "from_key": "archive:usopen:2003|W||?|", "to_key": "archive:usopen:2003|W||open|"}
+- divisions merge: {"id": "D000485", "into": "D000486", "from_key": "archive:usopen:2010|W||?|", "to_key": "archive:usopen:2010|W||open|"}
+- divisions merge: {"id": "D000561", "into": "D000564", "from_key": "us:1999-06-26_north-american-championships|?||HW|", "to_key": "us:1999-06-26_north-american-championships|M||HW|"}
+- divisions merge: {"id": "D000562", "into": "D002121", "from_key": "us:1999-06-26_north-american-championships|?||MW|", "to_key": "us:1999-06-26_north-american-championships|M||MW|"}
+- divisions merge: {"id": "D000563", "into": "D000567", "from_key": "us:1999-06-26_north-american-championships|?||open|", "to_key": "us:1999-06-26_north-american-championships|M||open|"}
+- divisions merge: {"id": "D000565", "into": "D002121", "from_key": "us:1999-06-26_north-american-championships|M||LH|", "to_key": "us:1999-06-26_north-american-championships|M||MW|"}
+- divisions merge: {"id": "D000572", "into": "D000573", "from_key": "us:2000-11-04_north-american-championships|?||HW|", "to_key": "us:2000-11-04_north-american-championships|M||HW|"}
+- divisions merge: {"id": "D000574", "into": "D000576", "from_key": "us:2000-11-04_north-american-championships|M||LH|", "to_key": "us:2000-11-04_north-american-championships|M||MW|"}
+- divisions merge: {"id": "D000578", "into": "D000579", "from_key": "us:2001-08-05_north-american-championships|M|masters|?|north american masters division (best-2-of-3)", "to_key": "us:2001-08-05_north-american-championships|M|masters|open|"}
+- divisions merge: {"id": "D000581", "into": "D000583", "from_key": "us:2001-08-05_north-american-championships|M||LH|", "to_key": "us:2001-08-05_north-american-championships|M||MW|"}
+- divisions merge: {"id": "D000585", "into": "D000587", "from_key": "us:2001-08-05_north-american-championships|W||?|women's hvywt", "to_key": "us:2001-08-05_north-american-championships|W||HW|"}
+- divisions merge: {"id": "D000586", "into": "D000589", "from_key": "us:2001-08-05_north-american-championships|W||?|women's ltwt", "to_key": "us:2001-08-05_north-american-championships|W||LW|"}
+- divisions merge: {"id": "D000588", "into": "D000590", "from_key": "us:2001-08-05_north-american-championships|W||LH|", "to_key": "us:2001-08-05_north-american-championships|W||MW|"}
+- divisions merge: {"id": "D000593", "into": "D000595", "from_key": "us:2002-08-03_north-american-championships|M||LH|", "to_key": "us:2002-08-03_north-american-championships|M||MW|"}
+- divisions merge: {"id": "D000598", "into": "D000600", "from_key": "us:2002-08-03_north-american-championships|W||LH|", "to_key": "us:2002-08-03_north-american-championships|W||MW|"}
+- divisions merge: {"id": "D000602", "into": "D000603", "from_key": "us:2003-08-23_north-american-championships|M|masters|?|men\u2019s master\u2019s (40+ years)", "to_key": "us:2003-08-23_north-american-championships|M|masters|open|"}
+- divisions merge: {"id": "D000605", "into": "D000607", "from_key": "us:2003-08-23_north-american-championships|M||LH|", "to_key": "us:2003-08-23_north-american-championships|M||MW|"}
+- divisions merge: {"id": "D000617", "into": "D002123", "from_key": "us:2004-09-18_us-nationals|M||LH|", "to_key": "us:2004-09-18_us-nationals|M||MW|"}
+- divisions merge: {"id": "D000621", "into": "D002124", "from_key": "us:2004-09-18_us-nationals|W||LH|", "to_key": "us:2004-09-18_us-nationals|W||MW|"}
+- divisions merge: {"id": "D000624", "into": "D000625", "from_key": "us:2005-06-04_us-nationals|M|grandmasters|?|men\u2019s grand masters (+50 years)", "to_key": "us:2005-06-04_us-nationals|M|grandmasters|open|"}
+- divisions merge: {"id": "D000626", "into": "D000627", "from_key": "us:2005-06-04_us-nationals|M|masters|?|men\u2019s masters (+40 years)", "to_key": "us:2005-06-04_us-nationals|M|masters|open|"}
+- divisions merge: {"id": "D000629", "into": "D000631", "from_key": "us:2005-06-04_us-nationals|M||LH|", "to_key": "us:2005-06-04_us-nationals|M||MW|"}
+- divisions merge: {"id": "D000641", "into": "D000643", "from_key": "us:2006-06-10_us-nationals|M||LH|", "to_key": "us:2006-06-10_us-nationals|M||MW|"}
+- divisions merge: {"id": "D000665", "into": "D000667", "from_key": "us:2008-06-28_us-nationals|M||LH|", "to_key": "us:2008-06-28_us-nationals|M||MW|"}
+- divisions merge: {"id": "D000701", "into": "D002125", "from_key": "us:2012-06-30_us-nationals|M||LH|", "to_key": "us:2012-06-30_us-nationals|M||MW|"}
+- divisions merge: {"id": "D000705", "into": "D002126", "from_key": "us:2012-06-30_us-nationals|W||LH|", "to_key": "us:2012-06-30_us-nationals|W||MW|"}
+- divisions merge: {"id": "D000717", "into": "D000719", "from_key": "us:2013-06-22_us-nationals|W||LH|", "to_key": "us:2013-06-22_us-nationals|W||MW|"}
+- divisions merge: {"id": "D000726", "into": "D000728", "from_key": "us:2014-06-14_us-nationals|M||LH|", "to_key": "us:2014-06-14_us-nationals|M||MW|"}
+- divisions merge: {"id": "D000731", "into": "D000733", "from_key": "us:2014-06-14_us-nationals|W||LH|", "to_key": "us:2014-06-14_us-nationals|W||MW|"}
+- divisions merge: {"id": "D000743", "into": "D000745", "from_key": "us:2015-06-13_us-nationals|M||LH|", "to_key": "us:2015-06-13_us-nationals|M||MW|"}
+- divisions merge: {"id": "D000748", "into": "D000750", "from_key": "us:2015-06-13_us-nationals|W||LH|", "to_key": "us:2015-06-13_us-nationals|W||MW|"}
+- divisions merge: {"id": "D000753", "into": "D000755", "from_key": "us:2016-04-02_us-nationals|M||LH|", "to_key": "us:2016-04-02_us-nationals|M||MW|"}
+- divisions merge: {"id": "D000758", "into": "D000759", "from_key": "us:2016-04-02_us-nationals|W||LH|", "to_key": "us:2016-04-02_us-nationals|W||MW|"}
+- divisions merge: {"id": "D000765", "into": "D000767", "from_key": "us:2017-05-20_us-nationals|M||LH|", "to_key": "us:2017-05-20_us-nationals|M||MW|"}
+- divisions merge: {"id": "D000777", "into": "D002127", "from_key": "us:2018-02-24_us-nationals|M||LH|", "to_key": "us:2018-02-24_us-nationals|M||MW|"}
+- divisions merge: {"id": "D000781", "into": "D002128", "from_key": "us:2018-02-24_us-nationals|W||LH|", "to_key": "us:2018-02-24_us-nationals|W||MW|"}
+- divisions merge: {"id": "D000786", "into": "D000792", "from_key": "us:2019-02-09_us-nationals|?||LW|", "to_key": "us:2019-02-09_us-nationals|M||LW|"}
+- divisions merge: {"id": "D000789", "into": "D000793", "from_key": "us:2019-02-09_us-nationals|M||?|men\u2019s new weight class (100kg / 220lbs limit)", "to_key": "us:2019-02-09_us-nationals|M||MW|"}
+- divisions merge: {"id": "D000795", "into": "D000799", "from_key": "us:2019-02-09_us-nationals|W||?|women\u2019s new weight class (73kg / 161 lbs)", "to_key": "us:2019-02-09_us-nationals|W||MW|"}
+- divisions merge: {"id": "D000811", "into": "D002129", "from_key": "us:2019-04-12_fitcon-sumo-cup|?|novice|open|", "to_key": "us:2019-04-12_fitcon-sumo-cup|M|novice|open|"}
+- divisions merge: {"id": "D000812", "into": "D002130", "from_key": "us:2019-04-12_fitcon-sumo-cup|?||?|", "to_key": "us:2019-04-12_fitcon-sumo-cup|M||?|"}
+- divisions merge: {"id": "D000813", "into": "D000816", "from_key": "us:2019-04-12_fitcon-sumo-cup|?||LW|", "to_key": "us:2019-04-12_fitcon-sumo-cup|M||LW|"}
+- divisions merge: {"id": "D000820", "into": "D002132", "from_key": "us:2019-05-18_texas-sumo-classic-spring|?||open|", "to_key": "us:2019-05-18_texas-sumo-classic-spring|M||open|"}
+- divisions merge: {"id": "D000828", "into": "D000831", "from_key": "us:2020-03-07_us-nationals|?||LW|", "to_key": "us:2020-03-07_us-nationals|M||LW|"}
+- divisions merge: {"id": "D000838", "into": "D002133", "from_key": "us:2020-09-12_10th-lone-star-tournament|?||open|", "to_key": "us:2020-09-12_10th-lone-star-tournament|M||open|"}
+- divisions merge: {"id": "D000878", "into": "D002135", "from_key": "us:2021-08-28_iron-belly-sumo-tournament|?|novice|open|", "to_key": "us:2021-08-28_iron-belly-sumo-tournament|M|novice|open|"}
+- divisions merge: {"id": "D000880", "into": "D000884", "from_key": "us:2021-08-28_iron-belly-sumo-tournament|?||open|", "to_key": "us:2021-08-28_iron-belly-sumo-tournament|M||open|"}
+- divisions merge: {"id": "D000895", "into": "D000899", "from_key": "us:2021-12-11_north-american-championships|M||?|unknown", "to_key": "us:2021-12-11_north-american-championships|M||open|"}
+- divisions merge: {"id": "D000900", "into": "D000901", "from_key": "us:2021-12-11_north-american-championships|W||?|unknown (double gold)", "to_key": "us:2021-12-11_north-american-championships|W||HW|"}
+- divisions merge: {"id": "D000988", "into": "D000986", "from_key": "us:2023-03-25_north-american-championships|M||MW|", "to_key": "us:2023-03-25_north-american-championships|M||LH|"}
+- divisions merge: {"id": "D000993", "into": "D000991", "from_key": "us:2023-03-25_north-american-championships|W||MW|", "to_key": "us:2023-03-25_north-american-championships|W||LH|"}
+- divisions merge: {"id": "D001006", "into": "D001011", "from_key": "us:2023-06-10_riverfront-open|?||MW|", "to_key": "us:2023-06-10_riverfront-open|M||MW|"}
+- divisions merge: {"id": "D001007", "into": "D001012", "from_key": "us:2023-06-10_riverfront-open|?||open|", "to_key": "us:2023-06-10_riverfront-open|M||open|"}
+- divisions merge: {"id": "D001076", "into": "D001077", "from_key": "us:2024-05-04_the-yokozuna-cup|W||?|women's (double round robin)", "to_key": "us:2024-05-04_the-yokozuna-cup|W||open|"}
+- divisions merge: {"id": "D001112", "into": "D001113", "from_key": "us:2024-10-12_olympia-sumo-championship|W||LW|", "to_key": "us:2024-10-12_olympia-sumo-championship|W||MW|"}
+- divisions merge: {"id": "D001362", "into": "D001383", "from_key": "archive:smoothcomp:20806|?||?|senior kvinner -55 kg (day 1)", "to_key": "archive:smoothcomp:20806|W||?|senior kvinner -55 kg (day 1)"}
+- divisions merge: {"id": "D001367", "into": "D001374", "from_key": "archive:smoothcomp:20806|?||?|senior menn -70 kg (day 1)", "to_key": "archive:smoothcomp:20806|M||?|senior menn -70 kg (day 1)"}
+- divisions merge: {"id": "D001368", "into": "D001375", "from_key": "archive:smoothcomp:20806|?||?|senior menn -92 kg (day 1)", "to_key": "archive:smoothcomp:20806|M||?|senior menn -92 kg (day 1)"}
+- divisions merge: {"id": "D001371", "into": "D001376", "from_key": "archive:smoothcomp:20806|?||?|\u00e5pen klasse menn (day 1)", "to_key": "archive:smoothcomp:20806|M||?|\u00e5pen klasse menn (day 1)"}
+- divisions merge: {"id": "D001372", "into": "D001377", "from_key": "archive:smoothcomp:20806|?||FW|", "to_key": "archive:smoothcomp:20806|M||FW|"}
+- divisions merge: {"id": "D001373", "into": "D001378", "from_key": "archive:smoothcomp:20806|?||HW|", "to_key": "archive:smoothcomp:20806|M||HW|"}
+- divisions merge: {"id": "D001396", "into": "D001402", "from_key": "archive:smoothcomp:27647|?||?|\u00e5pen klasse menn - super mellomvekt (maks 92 kg) (day 1)", "to_key": "archive:smoothcomp:27647|M||?|\u00e5pen klasse menn - super mellomvekt (maks 92 kg) (day 1)"}
+- divisions merge: {"id": "D001397", "into": "D001403", "from_key": "archive:smoothcomp:27647|?||?|\u00e5pen klasse menn - \u00e5pen klasse (day 1)", "to_key": "archive:smoothcomp:27647|M||?|\u00e5pen klasse menn - \u00e5pen klasse (day 1)"}
+- divisions merge: {"id": "D001399", "into": "D001405", "from_key": "archive:smoothcomp:27647|?||HW|", "to_key": "archive:smoothcomp:27647|M||HW|"}
+- divisions merge: {"id": "D001400", "into": "D001407", "from_key": "archive:smoothcomp:27647|?||LW|", "to_key": "archive:smoothcomp:27647|M||LW|"}
+- divisions merge: {"id": "D002134", "into": "D000849", "from_key": "us:2020-10-10_consulate-s-cup|?||open|", "to_key": "us:2020-10-10_consulate-s-cup|X||open|"}
+- divisions merge: {"id": "D002137", "into": "D000966", "from_key": "us:2022-11-12_houston-open|M||?|men's division", "to_key": "us:2022-11-12_houston-open|M||open|"}
+- divisions merge: {"id": "D002138", "into": "D000967", "from_key": "us:2022-11-12_houston-open|W||?|women's division", "to_key": "us:2022-11-12_houston-open|W||open|"}

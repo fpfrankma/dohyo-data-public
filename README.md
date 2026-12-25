@@ -4,8 +4,9 @@ An independent, source-cited record of sumo competition results: United States t
 the late 1990s), international championships, and the Sumo Championship League. Every bout and placing names the
 document it comes from; every gap is counted rather than hidden.
 
-**Current release: 0.1.0** (`releases/dohyo-open-data-0.1.0/`): 331 tournaments, 10,479 bouts, 5,127 placings and
-2,625 athletes from 1,104 cited sources, plus 6,871 unverified commentary bouts.
+**Current release: 0.1.1** (`releases/dohyo-open-data-0.1.1/`): 337 tournaments, 10,395 bouts, 5,053 placings and
+2,618 athletes from 1,103 cited sources, plus 6,874 unverified commentary bouts. It corrects 0.1.0 (its CHANGELOG.md
+and COVERAGE.md list what changed and the known issues); 0.1.0 stays in `releases/` unchanged.
 
 **Licences.** The data are CC BY 4.0 (LICENSE-DATA): credit "Dohyo Data (dohyodata.com)" and, where you republish a
 substantial part of one source's records, that source (docs/ATTRIBUTION.md). The code in tools/ is MIT (LICENSE-CODE).

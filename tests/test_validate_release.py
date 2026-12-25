@@ -18,16 +18,18 @@ import unittest
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
 RELEASE = os.path.join(REPO, "releases", "dohyo-open-data-0.1.0")
+RELEASE_0_1_1 = os.path.join(REPO, "releases", "dohyo-open-data-0.1.1")
 sys.path.insert(0, os.path.join(REPO, "tools"))
 import validate_release as vr  # noqa: E402
 
 
-def run(root, trusted=None):
-    """(exit code, output) of the validator on root."""
+def run(root, trusted=None, plausibility=False):
+    """(exit code, output) of the validator on root. The plausibility step is off by default: 0.1.0, the base of every
+    broken copy here, predates it and fails it (TestShippedRelease pins how)."""
     out, old = io.StringIO(), sys.stdout
     sys.stdout = out
     try:
-        code = vr.main(root, trusted)
+        code = vr.main(root, trusted, plausibility)
     finally:
         sys.stdout = old
     return code, out.getvalue()
@@ -93,10 +95,35 @@ def edit_dp(root, fn):
 
 
 class TestShippedRelease(unittest.TestCase):
-    def test_0_1_0_passes(self):
+    def test_0_1_0_passes_the_structural_checks(self):
         code, out = run(RELEASE)
         self.assertEqual(code, 0, out)
         self.assertIn("all pass", out)
+
+    def test_0_1_1_passes_every_check(self):
+        code, out = run(RELEASE_0_1_1, plausibility=True)
+        self.assertEqual(code, 0, out)
+        self.assertIn("plausibility and release rules all pass", out)
+
+    def test_0_1_0_fails_the_plausibility_checks_on_the_errors_the_audit_found(self):
+        """Each rule of the plausibility step (added after the outside audit of 24 Dec 2026) against a case of the
+        error it was written for, as 0.1.0 shipped it. 0.1.1 corrects them."""
+        code, out = run(RELEASE, plausibility=True)
+        self.assertEqual(code, 1)
+        for line in (
+                "tournament T00002: located in the US state 'CA' but country_code is 'CA'",           # finding 02
+                "tournament T00102: its sources belong to events of 2023-03-04 and 2023-06-24",       # 101
+                "division D000334: source S00276 gives A001160 places 2, 3",                          # 01
+                "division D002091: A000357 is placed without a bout, and A002025 of the same surname holds its "
+                "bouts",                                                                              # 100
+                "tournament T00344: A002133 has results in both a men's and a women's division",      # 221
+                "division D002063: A001585 places in an under-65 kg class within a year of placing over 95 kg",  # 220
+                "the label 'Senior Kvinner +80 kg (Day 1)' is split between a sex-unknown and a sex-known division",  # 61
+                "names a championship (North American)",                                             # 60
+                "division D000793: its champion has no bout in it",                                   # 96
+                "a complete round robin places",                                                      # 130
+                "publish the same podium"):                                                           # 95, 158
+            self.assertIn(line, out)
 
     def test_0_1_0_matches_a_trusted_copy_of_its_checksums_and_not_a_wrong_one(self):
         self.assertEqual(run(RELEASE, os.path.join(RELEASE, "SHA256SUMS"))[0], 0)

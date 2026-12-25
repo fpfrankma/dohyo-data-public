@@ -1,0 +1,8 @@
+organization_id,name,kind,website
+O001,European Sumo Federation,continental_federation,
+O002,International Sumo Federation,international_federation,https://www.ifs-sumo.org
+O003,International World Games Association,multi_sport_body,https://www.theworldgames.org
+O004,Sumo Championship League,league,https://sumochampionshipleague.com
+O005,USA Sumo,promoter,https://www.usasumo.com
+O006,United States Sumo Federation,national_federation,https://www.ussumo.org
+O007,British Sumo Federation,national_federation,

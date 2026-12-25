@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Validate a Dohyo Data open-data release directory. Standalone: Python 3.8+ stdlib only, reads nothing but the release.
 
-    python validate_release.py path/to/dohyo-open-data-<version> [--sums TRUSTED_SHA256SUMS]
+    python validate_release.py path/to/dohyo-open-data-<version> [--sums TRUSTED_SHA256SUMS] [--no-plausibility]
 
 Checks, and exits non-zero on any error:
   0. package    the release's own files are there (datapackage.json, SHA256SUMS, MANIFEST.json, dohyo.sqlite); the
@@ -19,7 +19,17 @@ Checks, and exits non-zero on any error:
   4. logic      winners are one of the two wrestlers; a decided bout has a winner; nobody wrestles himself;
                 the count columns equal the counts in the tables; a tournament with withheld records is never
                 'complete'; retired ids appear in no table
-  5. release    no record from a withheld category (machine-extracted, private, restricted or uncleared sources),
+  5. plausibility  records that contradict each other, their tournament or their source, one rule per kind of
+                error the outside audit of 0.1.0 found (24 Dec 2026): a US-state location with a foreign country
+                code; one source giving one wrestler two places in a division, or a tournament citing the dated
+                documents of two events; a placed wrestler with no bout whose surname matches the wrestler holding the
+                division's bouts; one wrestler in a men's and a women's division of one tournament; a wrestler in a
+                class two steps lighter than one they placed in within a year; one podium published as two divisions;
+                one source label split between a sex-unknown and a sex-known division; a label naming another
+                championship; a champion with no bout while the leading bout winner has no place; a complete round
+                robin whose places contradict its wins. Rows marked 'conflicting' are exempt from the place rules
+                where two sources disagree. --no-plausibility skips this step (0.1.0 predates it and fails it).
+  6. release    no record from a withheld category (machine-extracted, private, restricted or uncleared sources),
                 no youth event or division, and no contact details (emails, phone numbers) anywhere
 
 Youth events are found by their labels: tournament names, division labels and commentary event names are matched
@@ -109,9 +119,9 @@ class Report:
         self.errors, self.notes = [], []
 
     def err(self, msg):
-        if len(self.errors) < 200:
+        if len(self.errors) < 400:
             self.errors.append(msg)
-        elif len(self.errors) == 200:
+        elif len(self.errors) == 400:
             self.errors.append("... more errors not shown")
 
 
@@ -425,6 +435,244 @@ def check_logic(dp, tables, rep):
             rep.err("tournament %s: 'complete' with a division that is not" % t["tournament_id"])
 
 
+US_STATE_CODES = set("""AL AK AZ AR CA CO CT DE FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND
+OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY DC PR GU AS VI MP""".split())
+US_STATE_NAMES = {"alabama", "alaska", "arizona", "arkansas", "california", "colorado", "connecticut", "delaware",
+                  "florida", "georgia", "hawaii", "idaho", "illinois", "indiana", "iowa", "kansas", "kentucky",
+                  "louisiana", "maine", "maryland", "massachusetts", "michigan", "minnesota", "mississippi", "missouri",
+                  "montana", "nebraska", "nevada", "new hampshire", "new jersey", "new mexico", "new york",
+                  "north carolina", "north dakota", "ohio", "oklahoma", "oregon", "pennsylvania", "rhode island",
+                  "south carolina", "south dakota", "tennessee", "texas", "utah", "vermont", "virginia", "washington",
+                  "west virginia", "wisconsin", "wyoming", "district of columbia", "puerto rico", "guam"}
+# a division the release itself marks as carrying a source's class label it knows to be wrong (COVERAGE, Known issues)
+DISCLOSED_CLASS = "class as the source labels it; contradicted by its entrants"
+# championship titles a division's source label may carry; one its own tournament's name does not carry means the
+# division holds another championship's bracket
+# (a multi-sport games' name is not one: the World Combat Games trials were brackets of the 2023 North American
+# Championships)
+TITLES = re.compile(r"(?i)north american|pan[- ]american|european|asian|oceania")
+# a label that is nothing but sex and class ('Men 85', 'Seniors Male 70', 'Women +95', 'Senior Menn -70 kg'): its
+# bare figure is the class; any other figure in a label may be an age ('Masters, 40+')
+CLASS_FIGURE = re.compile(r"(?i)^(?:seniors?\s+)?(?:men|women|male|female|menn|kvinner)\s*[^\w+-]?\s*([+-]?)(\d{2,3})"
+                          r"\s*(?:kg)?(?:\s*\(day \d\))?$")
+
+
+def _surname(name):
+    parts = re.sub(r"[^\w\s'-]", " ", (name or "").casefold()).split()
+    return parts[-1] if parts else ""
+
+
+def _figure(d):
+    """(kind, kg) of a weight class as written: the release's weight limit, else a bare figure in the label ('Men 85',
+    '+115'); None for open, unknown-without-figure and disclosed labels."""
+    if DISCLOSED_CLASS in (d["label"] or "") or d["weight_class"] == "openweight":
+        return None
+    if d["weight_limit_kg"]:
+        return d["weight_limit_kind"] or "under", d["weight_limit_kg"]
+    m = CLASS_FIGURE.match((d["label"] or "").strip())
+    if m and 40 <= int(m.group(2)) <= 160:
+        return ("over" if m.group(1) == "+" else "under"), int(m.group(2))
+    return None
+
+
+def check_plausibility(dp, tables, rep):
+    """5. Records that contradict each other, their own tournament or their own source. Each rule here is one kind of
+    error the outside audit of 0.1.0 found (24 Dec 2026; finding numbers in brackets). A row the release marks
+    `conflicting` is exempt where the rule is about places: the release has already said the sources disagree."""
+    B, P, A, T, D = (tables[x] for x in ("bouts", "placings", "athletes", "tournaments", "divisions"))
+    tour = {t["tournament_id"]: t for t in T}
+    div = {d["division_id"]: d for d in D}
+    name = {a["athlete_id"]: a["name"] for a in A}
+    conflicting = lambda r: r["verification_status"] == "conflicting"
+
+    # [02] a US-circuit tournament placed in a US state is in the United States
+    for t in T:
+        tail = (t["location"] or "").split(",")[-1].strip()
+        if t["circuit"] == "us" and (tail.upper() in US_STATE_CODES or tail.lower() in US_STATE_NAMES) \
+                and t["country_code"] != "US":
+            rep.err("tournament %s: located in the US state %r but country_code is %r"
+                    % (t["tournament_id"], tail, t["country_code"]))
+
+    places = collections.defaultdict(list)           # division -> [(athlete, place, row)]
+    for p in P:
+        places[p["division_id"]].append(p)
+    dbouts = collections.defaultdict(list)
+    for b in B:
+        dbouts[b["division_id"]].append(b)
+
+    # [01] one athlete, one place per division (several places = rows of several events or a copy filed twice)
+    for k, ps in places.items():
+        got = collections.defaultdict(set)
+        for p in ps:
+            if not conflicting(p):
+                got[p["athlete_id"]].add(p["place"])
+        for a, pl in got.items():
+            if len(pl) > 1:
+                rep.err("division %s: %s holds places %s" % (k, a, ", ".join(str(x) for x in sorted(pl))))
+
+    # [101] a tournament's records come from one dated event: a source cited only by day-dated tournaments of one
+    # date is that date's; one tournament citing sources of two such dates mixes two events
+    S = {s["source_id"]: s for s in tables["sources"]}
+    doc_of = lambda sid: (S[sid]["archived_sha256"] or S[sid]["url"] or sid) if sid in S else sid
+    doc_dates = collections.defaultdict(set)
+    t_docs = collections.defaultdict(set)
+    for r in B + P:
+        t = tour.get(r["tournament_id"])
+        doc = doc_of(r["source_id"])
+        t_docs[r["tournament_id"]].add(doc)
+        if t and t["date_precision"] == "day" and t["start_date"]:
+            doc_dates[doc].add(t["start_date"][:10])     # an undated tournament neither dates a source nor undates it
+    dated = {doc: next(iter(ds)) for doc, ds in doc_dates.items() if len(ds) == 1}
+    width = {"day": 10, "month": 7, "year": 4}
+    for k, docs in t_docs.items():
+        t = tour.get(k) or {}
+        own = (t.get("start_date") or "")[:width.get(t.get("date_precision"), 0)]
+        # only dates the tournament's own date allows (a newsletter years later reporting it is not another event)
+        ds = {dated[d] for d in docs if d in dated and own and dated[d].startswith(own)}
+        if len(ds) > 1:
+            rep.err("tournament %s: its sources belong to events of %s" % (k, " and ".join(sorted(ds))))
+
+    # [01] one source cannot give one athlete two places in one division: such rows are several events' results
+    # filed as one (conflicting or not: a conflict is two sources disagreeing)
+    for k, ps in places.items():
+        by = collections.defaultdict(set)
+        for p in ps:
+            by[(p["athlete_id"], p["source_id"])].add(p["place"])
+        for (a, sid), pl in sorted(by.items()):
+            if len(pl) > 1:
+                rep.err("division %s: source %s gives %s places %s" % (k, sid, a, ", ".join(str(x) for x in sorted(pl))))
+
+    # [100] in a division whose bouts include every other placed wrestler, the one placed wrestler with no bout
+    # shares a surname with an unplaced wrestler holding bouts there: two relatives' records filed under one id (or one
+    # person under two spellings). A division missing several placed wrestlers' bouts is a partial record, not this
+    for k, ps in places.items():
+        fought = {x for b in dbouts[k] for x in (b["athlete_1_id"], b["athlete_2_id"])}
+        placed_ = {p["athlete_id"] for p in ps}
+        boutless = placed_ - fought
+        if not fought or len(boutless) != 1:
+            continue
+        lone = next(iter(boutless))
+        sn = _surname(name.get(lone))
+        kin = sorted(x for x in fought - placed_ if sn and _surname(name.get(x)) == sn)
+        if kin:
+            rep.err("division %s: %s is placed without a bout, and %s of the same surname holds its bouts"
+                    % (k, lone, ", ".join(kin)))
+
+    # [221] one person does not wrestle in a men's and a women's division of one tournament
+    sexes = collections.defaultdict(set)
+    for r in B + P:
+        sx = (div.get(r["division_id"]) or {}).get("sex")
+        if sx in ("men", "women"):
+            for x in ((r["athlete_1_id"], r["athlete_2_id"]) if "bout_id" in r else (r["athlete_id"],)):
+                sexes[(r["tournament_id"], x)].add(sx)
+    for (t, x), sx in sorted(sexes.items()):
+        if len(sx) > 1:
+            rep.err("tournament %s: %s has results in both a men's and a women's division" % (t, x))
+
+    # [220] a wrestler who places in a class two steps heavier within a year cannot also make a light class. Only an
+    # international class is a floor: US opens let a light wrestler enter up (one lightweight took five golds at one)
+    dated_places = collections.defaultdict(list)     # athlete -> [(date, kind, kg, division)]
+    for p in P:
+        d, t = div.get(p["division_id"]), tour.get(p["tournament_id"])
+        f = _figure(d) if d else None
+        if f and f[0] == "over" and t and t["circuit"] == "us":
+            continue
+        if f and t and t["start_date"] and d["sex"] in ("men", "women"):
+            dated_places[p["athlete_id"]].append((t["start_date"][:10], f[0], f[1], p["division_id"], d["sex"]))
+    for a, xs in dated_places.items():
+        for (d1, k1, kg1, dv1, s1) in xs:
+            if k1 != "under":
+                continue
+            for (d2, k2, kg2, dv2, s2) in xs:
+                floor = kg2 if k2 == "over" else None
+                if floor and s1 == s2 and floor - kg1 >= 30 and abs(int(d1[:4]) - int(d2[:4])) <= 1 \
+                        and abs((int(d1[:4]) * 12 + int(d1[5:7] or 1)) - (int(d2[:4]) * 12 + int(d2[5:7] or 1))) <= 12:
+                    rep.err("division %s: %s places in an under-%d kg class within a year of placing over %d kg (%s)"
+                            % (dv1, a, kg1, floor, dv2))
+                    break
+
+    # [95, 158] one podium published twice in one tournament: two divisions of one age group and sex (or one of
+    # them unknown), with no source in common, that share two or more (athlete, place) rows; an open class beside a
+    # weight class is exempt (one wrestler may win both)
+    dsrc = collections.defaultdict(set)
+    for r in B + P:
+        dsrc[r["division_id"]].add(r["source_id"])
+    pod = {k: {(p["athlete_id"], p["place"]) for p in ps} for k, ps in places.items()}
+    by_t = collections.defaultdict(list)
+    for d in D:
+        if pod.get(d["division_id"]):
+            by_t[d["tournament_id"]].append(d)
+    for t, ds in by_t.items():
+        for i, x in enumerate(ds):
+            for y in ds[i + 1:]:
+                if x["age_group"] != y["age_group"] or "unknown" not in (x["sex"], y["sex"]) and x["sex"] != y["sex"]:
+                    continue
+                if (x["weight_class"] == "openweight") != (y["weight_class"] == "openweight"):
+                    continue
+                if dsrc[x["division_id"]] & dsrc[y["division_id"]]:
+                    continue
+                shared = pod[x["division_id"]] & pod[y["division_id"]]
+                # a two-wrestler field may win two classes (one enters up), so two shared places count only when
+                # both podiums are larger
+                if len(shared) >= 3 or len(shared) == 2 and min(len(pod[x["division_id"]]),
+                                                                  len(pod[y["division_id"]])) >= 3:
+                    rep.err("tournament %s: divisions %s and %s publish the same podium (%d places)"
+                            % (t, x["division_id"], y["division_id"], len(shared)))
+
+    # [61] one source label, one division: a label filed under a sex-unknown division and a sex-known one of the same
+    # tournament is one division split record by record
+    labels = collections.defaultdict(lambda: collections.defaultdict(set))
+    for d in D:
+        for lab in d["source_labels"] or []:
+            labels[d["tournament_id"]][lab].add(d["sex"])
+    for t, labs in labels.items():
+        for lab, sx in labs.items():
+            # a label used for both sexes ('middleweight') leaves an unknown-sex record honestly unknown; a label that
+            # names no division at all ('not stated') joins nothing
+            if "unknown" in sx and len(sx - {"unknown", "mixed"}) == 1 and \
+                    not re.fullmatch(r"(?i)\s*(not stated|unknown|unnamed( division)?|n/?a)?\s*", lab):
+                rep.err("tournament %s: the label %r is split between a sex-unknown and a sex-known division" % (t, lab))
+
+    # [60] a division whose source label names another championship holds that championship's bracket
+    for d in D:
+        tname = (tour.get(d["tournament_id"]) or {}).get("name") or ""
+        for lab in d["source_labels"] or []:
+            for m in TITLES.finditer(lab):
+                if m.group(0).lower() not in tname.lower():
+                    rep.err("division %s: its label %r names a championship (%s) its tournament %s does not"
+                            % (d["division_id"], lab, m.group(0), d["tournament_id"]))
+                    break
+
+    # [96, 130] places that contradict the division's own bouts
+    for d in D:
+        k = d["division_id"]
+        bs = [b for b in dbouts[k] if b["result"] == "decided" and b["winner_id"]]
+        ps = [p for p in places[k] if not conflicting(p)]
+        if len(bs) < 2 or not ps:
+            continue
+        wins = collections.Counter(b["winner_id"] for b in bs)
+        fought = {x for b in bs for x in (b["athlete_1_id"], b["athlete_2_id"])}
+        placed = {p["athlete_id"]: p["place"] for p in ps}
+        # [96] the gold has no bout here while the wrestler who won the most bouts here has no place: another class's
+        # podium joined onto these bouts
+        gold = [a for a, pl in placed.items() if pl == 1]
+        top = max(wins.values())
+        leaders = [a for a, w in wins.items() if w == top]
+        if gold and all(g not in fought for g in gold) and all(x not in placed for x in leaders) \
+                and len(placed.keys() & fought) < len(placed):
+            rep.err("division %s: its champion has no bout in it, and its leading bout winner (%s) has no place"
+                    % (k, ", ".join(sorted(leaders))))
+        # [130] a complete round robin over exactly the placed wrestlers: a better place never goes to fewer wins
+        pairs = collections.Counter(frozenset((b["athlete_1_id"], b["athlete_2_id"])) for b in bs)
+        n = len(fought)
+        if n >= 3 and set(placed) == fought and len(pairs) == n * (n - 1) // 2 and all(v == 1 for v in pairs.values()):
+            for a, pa in placed.items():
+                for c, pc in placed.items():
+                    if pa < pc and wins[a] < wins[c]:
+                        rep.err("division %s: a complete round robin places %s (%d wins) above %s (%d wins)"
+                                % (k, a, wins[a], c, wins[c]))
+
+
 def check_source_urls(dp, S, rep):
     """A source's URLs: real http(s) URLs; a Wayback capture judged by the page it captured; no restricted host;
     every host a cleared publisher, under its cleared paths where it has them."""
@@ -522,11 +770,11 @@ def finish(rep, dp, tables):
         for e in rep.errors:
             print("  - " + e)
         return 1
-    print("OK: package, integrity, schema, formats, logic and release rules all pass")
+    print("OK: package, integrity, schema, formats, logic, plausibility and release rules all pass")
     return 0
 
 
-def main(root, trusted=None):
+def main(root, trusted=None, plausibility=True):
     rep = Report()
     missing = [f for f in REQUIRED_FILES if not os.path.exists(os.path.join(root, f))]
     if missing:
@@ -539,6 +787,8 @@ def main(root, trusted=None):
     tables = check_schema(root, dp, rep)
     check_formats(root, dp, tables, rep)
     check_logic(dp, tables, rep)
+    if plausibility:
+        check_plausibility(dp, tables, rep)
     check_release_rules(root, dp, tables, rep)
     return finish(rep, dp, tables)
 
@@ -546,6 +796,8 @@ def main(root, trusted=None):
 if __name__ == "__main__":
     args = sys.argv[1:]
     trusted = None
+    plausibility = "--no-plausibility" not in args
+    args = [a for a in args if a != "--no-plausibility"]
     if "--sums" in args:
         i = args.index("--sums")
         if i + 1 >= len(args):
@@ -554,4 +806,4 @@ if __name__ == "__main__":
         del args[i:i + 2]
     if len(args) != 1:
         sys.exit(__doc__)
-    sys.exit(main(args[0], trusted))
+    sys.exit(main(args[0], trusted, plausibility))
